@@ -1,0 +1,22 @@
+<form id="conferences-search-form" class="row g-2 mb-3"
+      hx-get="/ui/conferences/table"
+      hx-target="#conferences-table"
+      hx-swap="innerHTML"
+      hx-trigger="submit, keyup changed delay:300ms from:#q">
+
+  <div class="col-12 col-md-6">
+    <div class="input-conference">
+      <input id="q" name="q" class="form-control"
+            placeholder="Поиск: id, Тема..."
+            autocomplete="off">
+      <button class="btn btn-outline-secondary" type="button"
+              onclick="document.getElementById('q').value=''; this.closest('form').requestSubmit();">
+        Очистить
+      </button>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-3 d-grid">
+    <button class="btn btn-outline-secondary" type="submit">Найти</button>
+  </div>
+</form>

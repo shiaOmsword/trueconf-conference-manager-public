@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+src/app/__init__.py
+src/app/main.py
+src/app/api/routers/auth.py
+src/app/api/routers/debug_trueconf.py
+src/app/api/routers/health.py
+src/app/core/config.py
+src/trueconf_conference_manager.egg-info/PKG-INFO
+src/trueconf_conference_manager.egg-info/SOURCES.txt
+src/trueconf_conference_manager.egg-info/dependency_links.txt
+src/trueconf_conference_manager.egg-info/requires.txt
+src/trueconf_conference_manager.egg-info/top_level.txt

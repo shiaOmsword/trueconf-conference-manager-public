@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center mb-3">
+  <div class="col">
+    <h1 class="m-0">Группы</h1>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary"
+            hx-get="/ui/groups/new"
+            hx-target="#appModalBody"
+            hx-swap="innerHTML"
+            onclick="document.getElementById('appModalTitle').innerText='Создать группу'">
+      + Создать
+    </button>
+  </div>
+</div>
+{% include "/groups/_groups_search_form.html" %}
+
+<div  id="groups-table"
+      hx-get="/ui/groups/table"
+      hx-trigger="load"
+      hx-swap="innerHTML">
+</div>  
+
+<div hx-ext="sse"
+    sse-connect="/events/groups"
+    sse-trigger="groups_changed"
+    hx-get="/ui/groups/table"
+    hx-target="#groups-table"
+    hx-swap="innerHTML">
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<form id="users-search-form" class="row g-2 mb-3"
+      hx-get="/ui/users/table"
+      hx-target="#users-table"
+      hx-swap="innerHTML"
+      hx-trigger="submit, keyup changed delay:300ms from:#q">
+
+  <div class="col-12 col-md-6">
+    <div class="input-group">
+      <input id="q" name="q" class="form-control"
+             placeholder="Поиск: логин, имя, email..."
+             autocomplete="off">
+      <button class="btn btn-outline-secondary" type="button"
+              onclick="document.getElementById('q').value=''; this.closest('form').requestSubmit();">
+        Очистить
+      </button>
+    </div>
+  </div>
+  <div class="col-12 col-md-2">
+    <select name="groups" class="form-select">
+      <option value="">- Все -</option>
+      {% for g in groups %}
+        <option value="{{ g.id}}">{{g.display_name or g.id}}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <select name="is_active" class="form-select">
+      
+      <option value="1">Активные</option>
+      <option value="0">Неактивные</option>
+    </select>
+  </div>
+
+  <div class="col-12 col-md-3 d-grid">
+    <button class="btn btn-outline-secondary" type="submit">Найти</button>
+  </div>
+</form>

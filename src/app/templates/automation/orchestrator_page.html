@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row align-items-center mb-4">
+  <div class="col">
+    <h2 class="m-0">Автосборка конференции</h2>
+    <div class="text-muted small">
+      Создание конференции → пользователей → приглашений одним действием
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- Левая колонка: форма -->
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 bg-body-tertiary">
+      <div class="card-body" x-data="orchestratorForm()">
+
+        <form class="vstack gap-3" @submit.prevent="submit()">
+
+          <div>
+            <label class="form-label">Название конференции</label>
+            <input class="form-control"
+                   x-model="c_name"
+                   required>
+          </div>
+
+          <div class="row g-2">
+            <div class="col">
+              <label class="form-label">Номер дела</label>
+              <input class="form-control"
+                     x-model="case_number">
+            </div>
+
+            <div class="col">
+              <label class="form-label">Префикс логинов</label>
+              <input class="form-control"
+                     x-model="username_prefix">
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="fw-semibold">Роли</div>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    @click="addRole()"
+                    :disabled="loading">
+              + добавить
+            </button>
+          </div>
+
+          <div class="vstack gap-2">
+            <template x-for="(r, index) in roles" :key="r.key">
+              <div class="d-flex gap-2 align-items-start">
+
+                <div class="flex-grow-1">
+                  <input class="form-control"
+                         placeholder="role"
+                         x-model="r.role"
+                         :disabled="loading"
+                         required>
+                </div>
+
+                <div style="width:120px;">
+                  <input class="form-control"
+                         type="number"
+                         min="0"
+                         x-model.number="r.count"
+                         :disabled="loading"
+                         required>
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        @click="removeRole(index)"
+                        :disabled="loading">
+                  ✕
+                </button>
+
+              </div>
+            </template>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <template x-if="loading">
+              <div>
+                <div class="spinner-border spinner-border-sm"></div>
+              </div>
+            </template>
+
+            <div class="text-muted small">
+              После создания появится список участников и ссылок
+            </div>
+          </div>
+
+          <template x-if="error">
+            <div class="alert alert-danger mb-0">
+              <div class="fw-semibold">Ошибка</div>
+              <div class="small mono" x-text="error"></div>
+            </div>
+          </template>
+
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    @click="fillExample()"
+                    :disabled="loading">
+              Пример
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    :disabled="!isValid() || loading">
+              Создать
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правая колонка: результат -->
+  <div class="col-12 col-xl-6">
+    <div class="card border-0 bg-body-tertiary">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Результат</div>
+
+        <div id="orchestrator-result">
+          <div class="text-muted">Пока ничего не создано</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function orchestratorForm() {
+  return {
+    c_name: '',
+    case_number: '',
+    username_prefix: '',
+    roles: [
+      { key: crypto.randomUUID(), role: 'claimant', count: 1 },
+      { key: crypto.randomUUID(), role: 'respondent', count: 1 }
+    ],
+
+    loading: false,
+    error: '',
+
+    addRole() {
+      this.roles.push({ key: crypto.randomUUID(), role: '', count: 1 })
+    },
+
+    removeRole(index) {
+      this.roles.splice(index, 1)
+      if (this.roles.length === 0) this.addRole()
+    },
+
+    isValid() {
+      if (!this.c_name || this.c_name.trim().length === 0) return false
+      return this.roles.every(r => r.role && r.role.trim().length > 0 && Number.isFinite(r.count) && r.count >= 0)
+    },
+
+    payload() {
+      return {
+        c_name: this.c_name,
+        case_number: this.case_number || null,
+        username_prefix: this.username_prefix || null,
+        roles: this.roles.map(r => ({ role: r.role, count: r.count }))
+      }
+    },
+
+    async submit() {
+      this.error = ''
+      this.loading = true
+
+      try {
+        const res = await fetch("/ui/orchestrator/create", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "text/html"
+          },
+          body: JSON.stringify(this.payload())
+        })
+
+        const html = await res.text()
+
+        // всегда показываем ответ (и для 4xx/5xx тоже), но если пусто — покажем дефолт
+        const target = document.getElementById("orchestrator-result")
+        target.innerHTML = html || '<div class="text-muted">Пустой ответ</div>'
+
+        if (!res.ok) {
+          // если сервер вернул JSON-ошибку — покажем его текстом
+          this.error = `HTTP ${res.status}`
+        } else {
+          // лёгкий автоскролл к результату
+          target.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      } catch (e) {
+        this.error = String(e)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    fillExample() {
+      this.c_name = "Дело А40-12345/2026"
+      this.case_number = "А40-12345/2026"
+      this.username_prefix = "a40_12345"
+      this.roles = [
+        { key: crypto.randomUUID(), role: "claimant", count: 2 },
+        { key: crypto.randomUUID(), role: "respondent", count: 2 },
+        { key: crypto.randomUUID(), role: "arbitrator", count: 1 },
+        { key: crypto.randomUUID(), role: "assistant", count: 1 },
+      ]
+    }
+  }
+}
+</script>
+
+{% endblock %}

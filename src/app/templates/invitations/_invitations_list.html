@@ -1,0 +1,26 @@
+{% if participants and participants|length > 0 %}
+    <ul class="list-group list-group-flush">
+    {% for i in participants %}
+        <li class="list-group-item d-flex align-items-center justify-content-between bg-transparent px-0">
+        <div class="d-flex flex-column">
+            <div class="fw-semibold">{{ i.display_name or i.id }}</div>
+            <div class="text-muted small mono">{{ i.id }}</div>
+        </div>
+
+        <!-- удалить участника -->
+        <button class="btn btn-sm btn-outline-danger"
+                title="Удалить"
+                aria-label="Удалить участника"
+                hx-delete="/ui/invitations/{{ conf_id }}/invitations/{{ i.id }}"
+                hx-target="#participants-list"
+                hx-swap="innerHTML"
+                hx-confirm="Удалить «{{ i.display_name }}» из конференции?"
+                hx-disabled-elt="this">
+            ✕
+        </button>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <div class="text-muted">Пока нет участников.</div>
+{% endif %}

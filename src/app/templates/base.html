@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ title or "TrueConf Admin" }}</title>
+  
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css" />
+  <link rel="stylesheet" href="/static/styles/styles.css" />
+
+  <script src="/static/vendor/htmx.min.js"></script>
+  <script src="/static/vendor/htmx-sse.js"></script>
+
+  <script defer src="/static/vendor/alpine.min.js"></script> 
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/dashboard">TrueConf Conference Manager</a>
+      <nav class="nav">
+        <a href="/ui/groups/">Группы</a>
+        <a href="/ui/users/">Пользователи</a>
+        <a href="/ui/conferences/">Конференции</a>
+        <a href="/ui/orchestrator/">Автоматизация</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Bootstrap modal (одна на весь проект) -->
+  <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="appModalTitle">...</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="appModalBody"></div>
+      </div>
+    </div>
+  </div>
+   
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <!-- Авто-открытие модалки, когда HTMX подменил её body -->
+  <script>
+    document.body.addEventListener("htmx:afterSwap", function (evt) {
+      if (evt.detail.target && evt.detail.target.id === "appModalBody") {
+        const el = document.getElementById("appModal");
+
+        // ✅ берём существующий инстанс или создаём один раз
+        let instance = bootstrap.Modal.getInstance(el);
+        if (!instance) instance = new bootstrap.Modal(el);
+
+        // ✅ показываем только если ещё не открыт
+        if (!el.classList.contains("show")) {
+          instance.show();
+        }
+      }
+    });
+
+    // После успешного сохранения можно закрывать модалку, если сервер вернул триггер
+    document.body.addEventListener("htmx:afterRequest", function (evt) {
+      const hdr = evt.detail.xhr.getResponseHeader("HX-Trigger");
+      if (hdr && hdr.includes("closeModal")) {
+        const modalEl = document.getElementById("appModal");
+        const instance = bootstrap.Modal.getInstance(modalEl);
+
+        if (instance) {
+          instance.hide();
+        }
+
+        // ⬇️ ЖЁСТКАЯ ОЧИСТКА (ключевая часть)
+        setTimeout(() => {
+          document.body.classList.remove("modal-open");
+          document.body.style.removeProperty("padding-right");
+
+          document
+            .querySelectorAll(".modal-backdrop")
+            .forEach(el => el.remove());
+        }, 50);
+      }
+    });
+
+    const modalEl = document.getElementById("appModal");
+
+    modalEl.addEventListener("hidden.bs.modal", () => {
+      // чистим контент
+      document.getElementById("appModalBody").innerHTML = "";
+      document.getElementById("appModalTitle").innerText = "...";
+
+      // страхуемся от "висячего" backdrop
+      document.body.classList.remove("modal-open");
+      document.body.style.removeProperty("padding-right");
+      document.querySelectorAll(".modal-backdrop").forEach(b => b.remove());
+    });
+  </script>
+</body>
+</html>

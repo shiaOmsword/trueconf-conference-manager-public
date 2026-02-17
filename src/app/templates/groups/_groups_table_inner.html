@@ -1,0 +1,49 @@
+<form id="groups-state">
+  <input type="hidden" name="page" value="{{ page }}">
+  <input type="hidden" name="page_size" value="{{ page_size }}">
+</form>
+
+<div class="text-muted small">
+  dbg: page={{ page|default("NA") }} pages={{ pages|default("NA") }} total={{ total|default("NA") }} page_size={{ page_size|default("NA") }}
+</div>
+
+{% include "/groups/_pagination_panel.html" %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Название</th>
+      <th>Права</th>
+      <th style="width:150px;">Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for g in groups %}
+    <tr>
+      <td class="mono">{{ g.id }}</td>
+      <td>{{ g.display_name }}</td>
+      <td class="muted">{{ (g.rights or [])|join(", ") }}</td>
+      <td>
+        <a  class="btn btn-sm btn-outline-secondary" 
+            hx-get="/ui/groups/{{ g.id }}/edit"
+            hx-target="#appModalBody"
+            hx-swap="innerHTML"
+            onclick="document.getElementById('appModalTitle').innerText='Редактировать группу'">Редактировать</a>
+            
+       
+          <button
+            class="btn btn-sm btn-outline-danger"
+            hx-delete="/ui/groups/{{ g.id }}/delete"
+            hx-target="#groups-table"
+            hx-swap="innerHTML"
+            hx-confirm="Удалить группу «{{ g.display_name }}»?"
+            hx-disabled-elt="this"
+          >
+            Удалить
+          </button>
+
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

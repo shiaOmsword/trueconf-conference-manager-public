@@ -1,0 +1,40 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Databases
+*.sqlite
+*.db
+*.sql
+*.dump
+
+# Logs
+*.log
+
+# Local storage
+.pgdata/
+token_store.*
+storage/
+data/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Certs
+*.crt
+
+# Local overrides
+docker-compose.override.yml

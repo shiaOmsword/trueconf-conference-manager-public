@@ -1,0 +1,110 @@
+{# templates/conferences/_conference_participants_form.html #}
+
+<button type="button"
+    class="btn btn-sm btn-outline-secondary mb-3"
+    hx-get="/ui/conferences/{{ conf_id }}/edit-chooser"
+    hx-target="#appModalBody"
+    hx-swap="innerHTML"
+    onclick="document.getElementById('appModalTitle').innerText='Что редактируем?'">
+    ← Назад
+</button>
+
+<div id="participants-edit-root"
+        class="vstack gap-3"
+        @user-picked.window="open=false"
+        x-data="{
+            q_search: '',
+            open: false,
+            clear() { this.q_search=''; this.open=false; },
+        }">
+
+    <!-- Текущие участники -->
+    <div class="card bg-body-tertiary border-0">
+        <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+            <div class="fw-semibold">Участники конференции</div>
+            <div class="text-muted small">Конференция: <span class="mono">{{ conf_id }}</span></div>
+            </div>
+
+            <button class="btn btn-sm btn-outline-secondary"
+                    hx-get="/ui/invitations/{{ conf_id }}/invitations"
+                    hx-target="#participants-list"
+                    hx-swap="innerHTML"
+                    hx-disabled-elt="this">
+            Обновить
+            </button>
+        </div>
+
+        <hr class="my-3">
+            <div id="participants-list">
+                {% include "/invitations/_invitations_list.html" %}
+            </div>
+        
+        </div>
+    </div>
+
+    <!-- Добавление участников -->
+    <div class="card bg-body-tertiary border-0">
+        <div class="card-body">
+        <div class="fw-semibold mb-2">Добавить участника</div>
+        <div class="text-muted small mb-3">
+            Начни вводить имя/логин/ID — появятся подсказки.
+        </div>
+
+        <form class="position-relative"
+                @submit.prevent
+                autocomplete="off">
+
+            <input type="hidden" name="conf_id" value="{{ conf_id }}">
+
+            <div class="input-group">
+            <input class="form-control"
+                    name="q_search"
+                    placeholder="Поиск пользователя..."
+                    x-model="q_search"
+
+                    @input="open=true"
+                    hx-on::after-request="open=true"
+                    @focus="open=true"
+                    @keydown.escape="clear()"
+                    hx-get="/ui/users/search"
+                    hx-trigger="keyup changed delay:300ms"
+                    hx-target="#participants-search-results"
+                    hx-swap="innerHTML"
+                    hx-include="closest form"
+                    hx-indicator="#participants-search-spinner"
+                    >
+
+            <button class="btn btn-outline-secondary"
+                    type="button"
+                    @click="clear(); $nextTick(()=> $el.closest('form').querySelector('input[name=q_search]').focus())">
+                Очистить
+            </button>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mt-2">
+            <div id="participants-search-spinner" class="htmx-indicator">
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            </div>
+            <div class="text-muted small">Enter не обязателен — поиск идёт по мере ввода.</div>
+            </div>
+
+            <!-- Выпадающий блок результатов (рендерится сервером) -->
+            <div id="participants-search-results"
+                class="mt-2"
+                x-show="open && q_search.length > 0"
+                x-transition
+                @click.outside="open=false">
+            {# сюда прилетает partial #}
+            </div>
+
+        </form>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Закрыть</button>
+        </div>
+        </div>
+    </div>
+
+</div>

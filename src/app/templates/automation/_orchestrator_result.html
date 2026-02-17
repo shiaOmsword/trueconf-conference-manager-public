@@ -1,0 +1,90 @@
+<div x-data="resultBlock()"
+     class="vstack gap-3">
+
+  <div>
+    <div class="fw-semibold">Конференция создана</div>
+    <div class="small text-muted mono">
+      ID: {{ conference_id }}
+    </div>
+    <div class="small text-muted">
+      {{ conference_name }}
+    </div>
+  </div>
+
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>Роль</th>
+        <th>User ID</th>
+        <th>Ссылка</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in participants %}
+      <tr>
+        <td class="mono">{{ p.role }}</td>
+        <td class="mono">{{ p.user_id }}</td>
+        <td class="mono">{{p.password}}</td>
+        <td class="mono">
+          {% if p.invite_link %}
+            {{ p.invite_link }}
+          {% endif %}
+        </td>
+        <td>
+          {% if p.invite_link %}
+          <button class="btn btn-sm btn-outline-secondary"
+                  @click="copy('{{ p.invite_link }}')">
+            Copy
+          </button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div>
+    <label class="form-label small">Текст для Telegram</label>
+    <textarea class="form-control mono"
+              rows="8"
+              x-ref="tg"
+              readonly>
+      {% for role, items in participants|groupby('role') %}
+        {{ role }}:
+        {% for i in items %}
+        Логин:{{ i.user_id }}
+        Пароль: {{i.password}}
+        Ссылка:{{ i.invite_link }}
+        {% endfor %}
+
+      {% endfor %}
+    </textarea>
+
+    <div class="d-flex justify-content-end mt-2">
+      <button class="btn btn-outline-secondary"
+              @click="$refs.tg.select(); copy($refs.tg.value)">
+        Копировать всё
+      </button>
+    </div>
+  </div>
+
+  <div x-show="copied"
+       class="alert alert-success py-2 small mb-0">
+    Скопировано
+  </div>
+
+</div>
+
+<script>
+function resultBlock() {
+  return {
+    copied: false,
+    async copy(text) {
+      await navigator.clipboard.writeText(text)
+      this.copied = true
+      setTimeout(() => this.copied = false, 1200)
+    }
+  }
+}
+</script>

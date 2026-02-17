@@ -1,0 +1,25 @@
+{# templates/users/_user_search_results.html #}
+
+{% if users and users|length > 0 %}
+    <div class="list-group">
+        {% for u in users %}
+        <div class="list-group-item d-flex align-items-center justify-content-between">
+            <div class="d-flex flex-column">
+            <div class="fw-semibold">{{ u.display_name or u.id }}</div>
+            <div class="text-muted small mono">{{ u.id }}</div>
+            </div>
+
+            <button class="btn btn-sm btn-success"
+                    @click="$dispatch('user-picked')"
+                    hx-post="/ui/invitations/{{ conf_id }}/invitations/new?user_id={{ u.id }}"
+                    hx-target="#participants-list"
+                    hx-swap="innerHTML"
+                    hx-disabled-elt="this">
+            + Добавить
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-muted small">Ничего не найдено.</div>
+{% endif %}

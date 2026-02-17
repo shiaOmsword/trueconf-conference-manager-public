@@ -1,0 +1,53 @@
+<button type="button"
+        class="btn btn-sm btn-outline-secondary"
+        hx-get="/ui/conferences/{{ conf.id }}/edit-chooser"
+        hx-target="#appModalBody"
+        hx-swap="innerHTML"
+        onclick="document.getElementById('appModalTitle').innerText='Что редактируем?'">
+← Назад
+</button>
+<form class="vstack gap-3"
+    {% if conf %}
+        hx-put="{{ action }}"
+    {% else %}
+        hx-post="{{ action }}"
+    {% endif %}
+    hx-target="#conferences-table"
+    hx-swap="innerHTML"
+    hx-include="#conferences-search-form, #conferences-state">
+
+    <div>
+        <label class="form-label">Тема</label>
+        <input class="form-control"
+            name="topic"
+            value="{{ conf.topic if conf else ''}}"
+            placeholder=" D123-456"
+            required>
+        <div class="form-text">Название конференции</div>
+    </div>
+
+    <div>
+        <label class="form-label">ID владельца</label>
+        <input class="form-control"
+            name="owner"
+            value="{{ conf.owner if conf else ''}}"
+            placeholder="rac_admin"
+            required>
+        <div class="form-text">ID кто будет владельцем конференции</div>
+    </div>    
+
+    <div>
+        <label class="form-label">Режим конференции</label>
+        <input class="form-control"
+            name="type"
+            value="{{ conf.type if conf else ''}}"
+            placeholder="0, 1, 3"
+            required>
+        <div class="form-text">0 all-on-screen, 1 video lecture, 3 role-based</div>
+    </div>       
+
+    <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+        <button type="submit" class="btn btn-success">Сохранить</button>
+    </div>
+</form>

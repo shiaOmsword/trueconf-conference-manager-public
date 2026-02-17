@@ -1,0 +1,72 @@
+<form id="conferences-state">
+    <input type="hidden" name="page" value="{{ page }}">
+    <input type="hidden" name="page_size" value="{{ page_size }}">
+</form>
+
+
+{% include "/conferences/_pagination_panel.html" %}
+
+<table class="table">
+    <thead>
+        <tr>
+        <th style="width: 220px;">ID</th>
+        <th>Тема</th>
+        <th style="width: 140px;">Тип</th>
+        <th style="width: 140px;">Владелец</th>
+        <th style="width: 120px;">Статус</th>
+        <th style="width: 150px;">Действия</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for c in conferences %}
+        <tr>
+        <td class="mono">{{ c.id }}</td>
+        <td>{{ c.topic }}</td>
+
+        <td class="text-muted">
+            {% if c.type == 0 %}
+            all-on-screen
+            {% elif c.type == 1 %}
+            video lecture
+            {% elif c.type == 3 %}
+            role-based
+            {% else %}
+            {{ c.type }}
+            {% endif %}
+        </td>
+
+        <td class="mono">{{ c.owner }}</td>
+
+        <td>
+            {% if c.state == "running" %}
+            <span class="badge text-bg-success">running</span>
+            {% elif c.state == "stopped" %}
+            <span class="badge text-bg-secondary">stopped</span>
+            {% else %}
+            <span class="badge text-bg-light">{{ c.state or "—" }}</span>
+            {% endif %}
+        </td>
+
+        <td>
+            <a class="btn btn-sm btn-outline-secondary"
+            hx-get="/ui/conferences/{{ c.id }}/edit-chooser"
+            hx-target="#appModalBody"
+            hx-swap="innerHTML"
+            onclick="document.getElementById('appModalTitle').innerText='Что редактируем?'">
+            Редактировать
+            </a>
+
+            <button class="btn btn-sm btn-outline-danger"
+                    hx-delete="/ui/conferences/{{ c.id }}/delete"
+                    hx-target="#conferences-table"
+                    hx-swap="innerHTML"
+                    hx-confirm="Удалить конференцию «{{ c.topic }}»?"
+                    hx-disabled-elt="this">
+            Удалить
+            </button>
+        </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

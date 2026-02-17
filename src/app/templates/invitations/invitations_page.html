@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center mb-3">
+    <div class="col">
+        <h1 class="m-0">Пользователи конференции</h1>
+    </div>
+</div>
+
+<div  id="invitations-table">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>User ID</th>
+                <th>Display name</th>
+            </tr> 
+        </thead>
+
+        <tbody>
+            {% for i in invitations %}
+                <tr>
+                    <td class="mono">{{ i.id}}</td>
+                    <td class="mono">{{ i.display_name}}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>    
+</div>  
+
+{% endblock %}
